@@ -1,0 +1,515 @@
+---
+import { PRESETS } from '../lib/types';
+---
+
+<aside
+  aria-label="Controles globales de edición"
+  class="w-full lg:w-[344px] shrink-0 bg-surface border-b lg:border-b-0 lg:border-r border-line"
+>
+  <div class="p-5 lg:p-6 space-y-6 lg:sticky lg:top-14 lg:max-h-[calc(100vh-56px)] lg:overflow-y-auto">
+    <!-- Preajustes rápidos + propios -->
+    <section aria-labelledby="heading-presets" class="space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="heading-presets" class="text-sm font-semibold text-ink">
+          Preajustes rápidos
+        </h2>
+        <button
+          id="btn-toggle-save-preset"
+          type="button"
+          class="text-xs font-medium text-accent hover:text-accent-hover cursor-pointer whitespace-nowrap"
+        >
+          + Guardar actual
+        </button>
+      </div>
+
+      <!-- Formulario inline para guardar preajuste propio -->
+      <div id="save-preset-form" class="hidden space-y-2 pb-1">
+        <div class="flex gap-2">
+          <input
+            id="input-preset-name"
+            type="text"
+            maxlength="32"
+            placeholder="Ej. Instagram 4:5"
+            class="flex-1 min-w-0 h-9 px-2.5 text-xs text-ink bg-surface border border-line rounded-lg hover:border-line-strong"
+          />
+          <button
+            id="btn-save-preset-confirm"
+            type="button"
+            class="px-3 h-9 text-xs font-semibold text-white bg-accent hover:bg-accent-hover rounded-lg whitespace-nowrap cursor-pointer"
+          >
+            Guardar
+          </button>
+        </div>
+      </div>
+
+      <div id="presets-list" class="space-y-1.5" role="group" aria-label="Preajustes rápidos">
+        {
+          PRESETS.map((preset) => (
+            <button
+              type="button"
+              data-preset-id={preset.id}
+              class="preset-btn w-full text-left px-3 py-2.5 rounded-lg border border-line bg-surface hover:border-line-strong hover:bg-canvas transition-colors cursor-pointer"
+            >
+              <span class="block text-[13px] font-semibold text-ink leading-tight">
+                {preset.label}
+              </span>
+              <span class="block text-[12px] text-ink-subtle mt-0.5 tabular-nums">
+                {preset.description}
+              </span>
+            </button>
+          ))
+        }
+      </div>
+
+      <div id="custom-presets-list" class="space-y-1.5"></div>
+    </section>
+
+    <hr class="border-line" />
+
+    <!-- Formato y calidad -->
+    <section aria-labelledby="heading-format" class="space-y-4">
+      <h2 id="heading-format" class="text-sm font-semibold text-ink">
+        Formato y calidad
+      </h2>
+
+      <div
+        class="grid grid-cols-4 gap-1 p-1 bg-surface-subtle rounded-lg"
+        role="group"
+        aria-label="Formato de salida"
+      >
+        <button
+          type="button"
+          data-format="image/webp"
+          aria-pressed="true"
+          class="format-btn px-2 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer bg-surface text-ink shadow-xs"
+        >
+          WebP
+        </button>
+        <button
+          type="button"
+          data-format="image/jpeg"
+          aria-pressed="false"
+          class="format-btn px-2 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer text-ink-muted hover:text-ink"
+        >
+          JPEG
+        </button>
+        <button
+          type="button"
+          data-format="image/png"
+          aria-pressed="false"
+          class="format-btn px-2 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer text-ink-muted hover:text-ink"
+        >
+          PNG
+        </button>
+        <button
+          type="button"
+          data-format="image/avif"
+          aria-pressed="false"
+          class="format-btn px-2 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer text-ink-muted hover:text-ink"
+        >
+          AVIF
+        </button>
+      </div>
+
+      <div id="quality-control-group" class="space-y-3">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <label for="input-quality" class="font-medium text-ink-muted">
+              Calidad de compresión
+            </label>
+            <span
+              id="quality-value"
+              class="font-mono tabular-nums font-semibold text-ink"
+            >
+              80 %
+            </span>
+          </div>
+          <input
+            id="input-quality"
+            type="range"
+            min="1"
+            max="100"
+            step="1"
+            value="80"
+            class="studio-range"
+          />
+          <div class="flex justify-between text-[11px] text-ink-subtle">
+            <span>Menor peso</span>
+            <span>Mayor detalle</span>
+          </div>
+        </div>
+
+        <div>
+          <label for="input-target-kb" class="block text-xs font-medium text-ink-muted mb-1">
+            Peso objetivo máximo (KB, opcional)
+          </label>
+          <input
+            id="input-target-kb"
+            type="number"
+            min="5"
+            max="20000"
+            step="1"
+            placeholder="Sin límite (usa el control de calidad)"
+            class="w-full h-9 px-3 text-xs font-mono tabular-nums text-ink bg-surface border border-line rounded-lg hover:border-line-strong transition-colors"
+          />
+        </div>
+      </div>
+
+      <div id="png-options-group" class="hidden space-y-2.5">
+        <p class="text-xs text-ink-subtle leading-relaxed">
+          PNG exporta sin pérdida. Activa Oxipng (WebAssembly) para recomprimir la estructura del archivo.
+        </p>
+        <label class="flex items-center gap-2.5 text-xs text-ink-muted cursor-pointer select-none">
+          <input
+            id="input-oxipng"
+            type="checkbox"
+            checked
+            class="w-4 h-4 rounded border-line-strong accent-accent cursor-pointer"
+          />
+          <span>Optimización sin pérdida con Oxipng</span>
+        </label>
+      </div>
+
+      <div class="space-y-1.5">
+        <span class="block text-xs font-medium text-ink-muted">
+          Modo de compresión
+        </span>
+        <div
+          class="grid grid-cols-2 gap-1 p-1 bg-surface-subtle rounded-lg"
+          role="group"
+          aria-label="Modo de compresión"
+        >
+          <button
+            type="button"
+            data-mode="auto"
+            aria-pressed="true"
+            class="mode-btn px-2 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer bg-surface text-ink shadow-xs"
+          >
+            Auto / Rápido
+          </button>
+          <button
+            type="button"
+            data-mode="wasm-hq"
+            aria-pressed="false"
+            class="mode-btn px-2 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer text-ink-muted hover:text-ink"
+          >
+            Alta calidad Wasm
+          </button>
+        </div>
+        <p id="engine-hint" class="text-[11px] text-ink-subtle leading-snug">
+          Motor activo: Canvas nativo en segundo plano.
+        </p>
+      </div>
+    </section>
+
+    <hr class="border-line" />
+
+    <!-- Redimensionado y srcset -->
+    <section aria-labelledby="heading-resize" class="space-y-3">
+      <h2 id="heading-resize" class="text-sm font-semibold text-ink">
+        Redimensionado
+      </h2>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="input-max-width" class="block text-xs font-medium text-ink-muted mb-1">
+            Ancho máx. (px)
+          </label>
+          <input
+            id="input-max-width"
+            type="number"
+            min="1"
+            max="12000"
+            step="1"
+            value="1600"
+            placeholder="Sin límite"
+            class="w-full h-10 px-3 text-sm font-mono tabular-nums text-ink bg-surface border border-line rounded-lg hover:border-line-strong transition-colors"
+          />
+        </div>
+        <div>
+          <label for="input-max-height" class="block text-xs font-medium text-ink-muted mb-1">
+            Alto máx. (px)
+          </label>
+          <input
+            id="input-max-height"
+            type="number"
+            min="1"
+            max="12000"
+            step="1"
+            value=""
+            placeholder="Sin límite"
+            class="w-full h-10 px-3 text-sm font-mono tabular-nums text-ink bg-surface border border-line rounded-lg hover:border-line-strong transition-colors"
+          />
+        </div>
+      </div>
+
+      <label class="flex items-center gap-2.5 text-xs text-ink-muted cursor-pointer select-none pt-0.5">
+        <input
+          id="input-no-upscale"
+          type="checkbox"
+          checked
+          class="w-4 h-4 rounded border-line-strong accent-accent cursor-pointer"
+        />
+        <span>No agrandar imágenes más pequeñas</span>
+      </label>
+
+      <div class="pt-1">
+        <label for="input-responsive-widths" class="block text-xs font-medium text-ink-muted mb-1">
+          Tamaños responsive srcset (opcional)
+        </label>
+        <input
+          id="input-responsive-widths"
+          type="text"
+          placeholder="Ej. 480, 960, 1600"
+          class="w-full h-9 px-3 text-xs font-mono tabular-nums text-ink bg-surface border border-line rounded-lg hover:border-line-strong transition-colors"
+        />
+        <p class="text-[11px] text-ink-subtle mt-1 leading-snug">
+          Si indicas varios anchos, genera todas las copias y el código <code class="font-mono">&lt;picture&gt;</code>.
+        </p>
+      </div>
+    </section>
+
+    <hr class="border-line" />
+
+    <!-- Recorte (aspect ratio) -->
+    <section aria-labelledby="heading-crop" class="space-y-2.5">
+      <div class="flex items-baseline justify-between">
+        <h2 id="heading-crop" class="text-sm font-semibold text-ink">
+          Recorte
+        </h2>
+        <span class="text-[11px] text-ink-subtle">Ajustable por foto</span>
+      </div>
+      <div
+        class="grid grid-cols-5 gap-1 p-1 bg-surface-subtle rounded-lg"
+        role="group"
+        aria-label="Proporción de recorte"
+      >
+        <button
+          type="button"
+          data-ratio="original"
+          aria-pressed="true"
+          class="ratio-btn px-1 py-2 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer bg-surface text-ink shadow-xs"
+        >
+          Libre
+        </button>
+        <button
+          type="button"
+          data-ratio="1:1"
+          aria-pressed="false"
+          class="ratio-btn px-1 py-2 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer text-ink-muted hover:text-ink"
+        >
+          1:1
+        </button>
+        <button
+          type="button"
+          data-ratio="4:3"
+          aria-pressed="false"
+          class="ratio-btn px-1 py-2 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer text-ink-muted hover:text-ink"
+        >
+          4:3
+        </button>
+        <button
+          type="button"
+          data-ratio="16:9"
+          aria-pressed="false"
+          class="ratio-btn px-1 py-2 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer text-ink-muted hover:text-ink"
+        >
+          16:9
+        </button>
+        <button
+          type="button"
+          data-ratio="9:16"
+          aria-pressed="false"
+          class="ratio-btn px-1 py-2 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer text-ink-muted hover:text-ink"
+        >
+          9:16
+        </button>
+      </div>
+    </section>
+
+    <hr class="border-line" />
+
+    <!-- Marca de agua -->
+    <section aria-labelledby="heading-watermark" class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 id="heading-watermark" class="text-sm font-semibold text-ink">
+          Marca de agua
+        </h2>
+        <label class="relative inline-flex items-center cursor-pointer">
+          <input
+            id="input-wm-enabled"
+            type="checkbox"
+            class="sr-only peer"
+            aria-label="Activar marca de agua"
+          />
+          <span class="w-9 h-5 bg-line-strong rounded-full transition-colors peer-checked:bg-accent after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-transform peer-checked:after:translate-x-4"></span>
+        </label>
+      </div>
+
+      <div id="watermark-fields" class="hidden space-y-3 pt-1">
+        <div>
+          <label for="input-wm-text" class="block text-xs font-medium text-ink-muted mb-1">
+            Texto
+          </label>
+          <input
+            id="input-wm-text"
+            type="text"
+            value="© Webgae-Img"
+            maxlength="80"
+            placeholder="Tu marca o dominio"
+            class="w-full h-10 px-3 text-sm text-ink bg-surface border border-line rounded-lg hover:border-line-strong transition-colors"
+          />
+        </div>
+
+        <div>
+          <span class="block text-xs font-medium text-ink-muted mb-1.5">Posición</span>
+          <div class="grid grid-cols-3 gap-1" role="group" aria-label="Posición de la marca de agua">
+            <button
+              type="button"
+              data-wm-pos="top-left"
+              aria-pressed="false"
+              class="wm-pos-btn px-2 py-2 text-[11px] font-medium rounded-md border border-line text-ink-muted hover:text-ink hover:border-line-strong transition-colors cursor-pointer"
+            >
+              Sup. izq.
+            </button>
+            <button
+              type="button"
+              data-wm-pos="center"
+              aria-pressed="false"
+              class="wm-pos-btn px-2 py-2 text-[11px] font-medium rounded-md border border-line text-ink-muted hover:text-ink hover:border-line-strong transition-colors cursor-pointer"
+            >
+              Centro
+            </button>
+            <button
+              type="button"
+              data-wm-pos="top-right"
+              aria-pressed="false"
+              class="wm-pos-btn px-2 py-2 text-[11px] font-medium rounded-md border border-line text-ink-muted hover:text-ink hover:border-line-strong transition-colors cursor-pointer"
+            >
+              Sup. der.
+            </button>
+            <button
+              type="button"
+              data-wm-pos="bottom-left"
+              aria-pressed="false"
+              class="wm-pos-btn px-2 py-2 text-[11px] font-medium rounded-md border border-line text-ink-muted hover:text-ink hover:border-line-strong transition-colors cursor-pointer"
+            >
+              Inf. izq.
+            </button>
+            <div aria-hidden="true"></div>
+            <button
+              type="button"
+              data-wm-pos="bottom-right"
+              aria-pressed="true"
+              class="wm-pos-btn px-2 py-2 text-[11px] font-medium rounded-md border border-accent bg-accent-soft text-accent transition-colors cursor-pointer"
+            >
+              Inf. der.
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs">
+            <label for="input-wm-size" class="font-medium text-ink-muted">Tamaño relativo</label>
+            <span id="wm-size-value" class="font-mono tabular-nums font-semibold text-ink">5 %</span>
+          </div>
+          <input
+            id="input-wm-size"
+            type="range"
+            min="2"
+            max="18"
+            step="1"
+            value="5"
+            class="studio-range"
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs">
+            <label for="input-wm-opacity" class="font-medium text-ink-muted">Opacidad</label>
+            <span id="wm-opacity-value" class="font-mono tabular-nums font-semibold text-ink">65 %</span>
+          </div>
+          <input
+            id="input-wm-opacity"
+            type="range"
+            min="10"
+            max="100"
+            step="5"
+            value="65"
+            class="studio-range"
+          />
+        </div>
+      </div>
+    </section>
+
+    <hr class="border-line" />
+
+    <!-- Metadatos y exportación -->
+    <section aria-labelledby="heading-export" class="space-y-3">
+      <h2 id="heading-export" class="text-sm font-semibold text-ink">
+        Exportación y metadatos
+      </h2>
+
+      <label class="flex items-start gap-2.5 text-xs text-ink-muted cursor-pointer select-none">
+        <input
+          id="input-preserve-exif"
+          type="checkbox"
+          class="w-4 h-4 mt-0.5 rounded border-line-strong accent-accent cursor-pointer shrink-0"
+        />
+        <span>Conservar metadatos EXIF en JPEG (incluye GPS si la foto los trae)</span>
+      </label>
+
+      <div>
+        <label for="input-filename-template" class="block text-xs font-medium text-ink-muted mb-1">
+          Plantilla de nombre
+        </label>
+        <input
+          id="input-filename-template"
+          type="text"
+          value="{nombre}{sufijo}"
+          maxlength="64"
+          class="w-full h-9 px-3 text-xs font-mono text-ink bg-surface border border-line rounded-lg hover:border-line-strong transition-colors"
+        />
+        <p id="template-preview" class="text-[11px] text-ink-subtle font-mono mt-1 truncate">
+          Ejemplo: foto-min.webp
+        </p>
+        <p class="text-[10px] text-ink-subtle mt-0.5 leading-snug">
+          Variables: <code class="font-mono">{'{nombre}'}</code>, <code class="font-mono">{'{sufijo}'}</code>, <code class="font-mono">{'{ancho}'}</code>, <code class="font-mono">{'{alto}'}</code>, <code class="font-mono">{'{n}'}</code>, <code class="font-mono">{'{formato}'}</code>
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="input-suffix" class="block text-xs font-medium text-ink-muted mb-1">
+            Sufijo
+          </label>
+          <input
+            id="input-suffix"
+            type="text"
+            value="-min"
+            maxlength="24"
+            placeholder="Ninguno"
+            class="w-full h-9 px-3 text-xs font-mono text-ink bg-surface border border-line rounded-lg hover:border-line-strong transition-colors"
+          />
+        </div>
+        <div>
+          <label for="input-concurrency" class="block text-xs font-medium text-ink-muted mb-1">
+            Concurrencia
+          </label>
+          <select
+            id="input-concurrency"
+            class="w-full h-9 px-2.5 text-xs font-mono tabular-nums text-ink bg-surface border border-line rounded-lg hover:border-line-strong transition-colors cursor-pointer"
+          >
+            <option value="1" selected>1 archivo</option>
+            <option value="2">2 a la vez</option>
+            <option value="3">3 a la vez</option>
+            <option value="4">4 a la vez</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-ink-subtle leading-snug">
+        Tus ajustes y preajustes se guardan solo en tu navegador (<code class="font-mono">localStorage</code>).
+      </p>
+    </section>
+  </div>
+</aside>

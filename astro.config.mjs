@@ -1,11 +1,24 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-
 import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
+  output: 'static',
+  server: {
+    host: '0.0.0.0',
+    port: 3000
+  },
   vite: {
-    plugins: [tailwindcss()]
+    plugins: [tailwindcss()],
+    optimizeDeps: {
+      exclude: ['@jsquash/avif', '@jsquash/webp', '@jsquash/oxipng']
+    },
+    worker: {
+      format: 'es'
+    },
+    server: {
+      allowedHosts: true
+    }
   }
 });

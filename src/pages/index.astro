@@ -1,16 +1,383 @@
 ---
+import '../styles/global.css';
+import SidebarControls from '../components/SidebarControls.astro';
+import PreviewModal from '../components/PreviewModal.astro';
+import JobOverrideModal from '../components/JobOverrideModal.astro';
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#1D4ED8" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Webgae-Img" />
+    <title>Webgae-Img — Compresor y editor de imágenes en el navegador</title>
+    <meta
+      name="description"
+      content="Comprime, convierte a WebP/AVIF/JPEG/PNG, redimensiona, recorta y añade marcas de agua por lotes 100 % en el navegador. Funciona sin conexión y sin servidor."
+    />
+    <meta
+      property="og:title"
+      content="Webgae-Img — Compresor y editor de imágenes en el navegador"
+    />
+    <meta
+      property="og:description"
+      content="Procesamiento local de imágenes por lotes con Web Workers, Canvas, WebAssembly (@jsquash) y modo offline PWA. Tus archivos nunca salen de tu equipo."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+      crossorigin="anonymous"
+    />
+  </head>
+  <body class="min-h-screen bg-canvas text-ink flex flex-col">
+    <!-- Inputs ocultos reutilizables para archivos y carpetas -->
+    <input
+      id="file-input"
+      type="file"
+      multiple
+      accept="image/png,image/jpeg,image/webp,image/avif,.png,.jpg,.jpeg,.webp,.avif"
+      class="sr-only"
+      aria-label="Seleccionar imágenes"
+    />
+    <input
+      id="folder-input"
+      type="file"
+      multiple
+      webkitdirectory
+      directory
+      class="sr-only"
+      aria-label="Seleccionar carpeta de imágenes"
+    />
+
+    <!-- Barra superior de 3 zonas -->
+    <header class="w-full bg-surface border-b border-line sticky top-0 z-20">
+      <div class="max-w-[1440px] mx-auto px-4 lg:px-6 h-14 flex items-center justify-between gap-8">
+        <a
+          href="#editor"
+          class="text-base font-bold tracking-tight text-ink whitespace-nowrap shrink-0"
+        >
+          Webgae-Img
+        </a>
+
+        <nav
+          aria-label="Navegación principal"
+          class="hidden md:flex items-center gap-6 text-sm font-medium text-ink-muted"
+        >
+          <a
+            href="#editor"
+            class="hover:text-ink transition-colors whitespace-nowrap shrink-0"
+          >
+            Editor
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="pwa-install-btn"
+            type="button"
+            class="hidden px-3 py-2 text-xs font-medium text-ink bg-surface-subtle hover:bg-line rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            Instalar app
+          </button>
+          <button
+            id="header-add-btn"
+            type="button"
+            class="px-4 py-2 text-xs font-semibold text-white bg-accent hover:bg-accent-hover rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            Añadir imágenes
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Espacio de trabajo principal -->
+    <main id="editor" class="flex-1 w-full max-w-[1440px] mx-auto flex flex-col lg:flex-row">
+      <SidebarControls />
+
+      <section
+        aria-label="Cola de imágenes y acciones"
+        class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 flex flex-col gap-5"
+      >
+        <!-- Encabezado contextual y barra de acciones -->
+        <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
+          <div class="min-w-0">
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-ink [text-wrap:balance]">
+              Editor y compresor de imágenes por lotes
+            </h1>
+            <p
+              id="queue-summary"
+              class="text-sm text-ink-muted mt-1 font-mono tabular-nums"
+            >
+              Sin archivos en la cola
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              id="process-btn"
+              type="button"
+              disabled
+              class="px-4 py-2.5 text-xs font-semibold text-white bg-accent hover:bg-accent-hover disabled:bg-line-strong disabled:text-ink-subtle disabled:cursor-not-allowed rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+            >
+              Procesar lote
+            </button>
+            <button
+              id="cancel-btn"
+              type="button"
+              class="hidden px-4 py-2.5 text-xs font-semibold text-danger bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+            >
+              Cancelar
+            </button>
+            <button
+              id="save-dir-btn"
+              type="button"
+              disabled
+              class="hidden px-4 py-2.5 text-xs font-semibold text-ink bg-surface hover:bg-surface-subtle disabled:text-ink-subtle disabled:cursor-not-allowed border border-line rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+            >
+              Guardar en carpeta
+            </button>
+            <button
+              id="download-zip-btn"
+              type="button"
+              disabled
+              class="px-4 py-2.5 text-xs font-semibold text-ink bg-surface hover:bg-surface-subtle disabled:text-ink-subtle disabled:cursor-not-allowed border border-line rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+            >
+              Descargar todo en ZIP
+            </button>
+            <button
+              id="clear-btn"
+              type="button"
+              disabled
+              class="px-3.5 py-2.5 text-xs font-medium text-ink-muted hover:text-ink hover:bg-surface-subtle disabled:opacity-45 disabled:cursor-not-allowed rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+            >
+              Limpiar lista
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra de progreso global -->
+        <div
+          id="global-progress-wrap"
+          class="hidden bg-surface border border-line rounded-lg px-4 py-3 space-y-2"
+        >
+          <div class="flex items-center justify-between gap-4 text-xs">
+            <span id="global-progress-label" class="font-medium text-ink">
+              Preparando cola
+            </span>
+            <span
+              id="global-progress-count"
+              class="font-mono tabular-nums text-ink-muted shrink-0"
+            >
+              0 de 0 completadas
+            </span>
+          </div>
+          <div class="h-1.5 w-full bg-surface-subtle rounded-full overflow-hidden">
+            <div
+              id="global-progress-bar"
+              class="h-full bg-accent transition-[width] duration-150"
+              style="width: 0%;"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Aviso automático si el navegador usa fallback en hilo principal -->
+        <div
+          id="fallback-notice"
+          role="status"
+          class="hidden bg-amber-50 border border-amber-200 text-warn rounded-lg px-4 py-3 text-xs leading-relaxed"
+        >
+          Tu navegador no admite <code class="font-mono">OffscreenCanvas</code> en Web Workers. El procesamiento continúa en el hilo principal con Canvas estándar.
+        </div>
+
+        <!-- Zona de drag & drop (archivos, carpetas y pegar con Ctrl+V) -->
+        <div
+          id="drop-zone"
+          class="w-full py-9 px-6 bg-surface border border-dashed border-line-strong rounded-xl text-center transition-colors flex flex-col items-center justify-center gap-2.5"
+        >
+          <svg
+            class="w-7 h-7 text-ink-subtle"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" x2="12" y1="3" y2="15" />
+          </svg>
+          <p class="text-sm font-medium text-ink">
+            Arrastra imágenes o carpetas,{' '}
+            <button
+              id="drop-zone-browse-btn"
+              type="button"
+              class="text-accent font-semibold underline underline-offset-2 hover:text-accent-hover cursor-pointer"
+            >
+              elige archivos
+            </button>{' '}
+            o{' '}
+            <button
+              id="drop-zone-folder-btn"
+              type="button"
+              class="text-accent font-semibold underline underline-offset-2 hover:text-accent-hover cursor-pointer"
+            >
+              una carpeta
+            </button>
+          </p>
+          <p class="text-xs text-ink-subtle">
+            PNG, JPEG, WebP y AVIF · También puedes pegar capturas con Ctrl+V · Procesamiento 100 % local
+          </p>
+        </div>
+
+        <!-- Banner de errores de validación (no bloqueante) -->
+        <div
+          id="validation-banner"
+          role="alert"
+          class="hidden bg-red-50 border border-red-200 rounded-lg px-4 py-3 flex items-start justify-between gap-3"
+        >
+          <div class="text-xs text-danger space-y-1">
+            <p class="font-semibold">Algunos archivos no se añadieron al lote:</p>
+            <ul id="validation-list" class="list-disc pl-4 space-y-0.5"></ul>
+          </div>
+          <button
+            id="validation-dismiss-btn"
+            type="button"
+            aria-label="Ocultar aviso"
+            class="text-danger/70 hover:text-danger p-1 cursor-pointer shrink-0"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Estado vacío -->
+        <div
+          id="empty-state"
+          class="bg-surface border border-line rounded-xl px-6 py-14 text-center space-y-3"
+        >
+          <h2 class="text-base font-semibold text-ink">
+            Aún no hay imágenes en la cola
+          </h2>
+          <p class="text-sm text-ink-muted max-w-md mx-auto leading-relaxed">
+            Añade fotos, arrastra carpetas completas o pega una captura con Ctrl+V para comprimir, recortar con punto focal, optimizar PNG sin pérdida o generar variantes <code class="font-mono">srcset</code> sin salir de tu equipo.
+          </p>
+          <div class="pt-2">
+            <button
+              id="empty-browse-btn"
+              type="button"
+              class="px-4 py-2.5 text-xs font-semibold text-ink bg-surface-subtle hover:bg-line rounded-lg transition-colors cursor-pointer"
+            >
+              Elegir imágenes del equipo
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabla / lista de la cola -->
+        <div
+          id="queue-container"
+          class="hidden bg-surface border border-line rounded-xl overflow-hidden"
+        >
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-line bg-canvas text-[11px] font-semibold text-ink-muted">
+                  <th scope="col" class="py-2.5 pl-4 pr-3 font-semibold">Vista</th>
+                  <th scope="col" class="py-2.5 pr-4 font-semibold">Archivo y origen</th>
+                  <th scope="col" class="py-2.5 pr-4 font-semibold hidden md:table-cell">Comparativa</th>
+                  <th scope="col" class="py-2.5 pr-4 font-semibold">Estado</th>
+                  <th scope="col" class="py-2.5 pr-4 pl-2 text-right font-semibold">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="queue-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Información de arquitectura y privacidad -->
+        <div
+          id="arquitectura"
+          class="mt-6 pt-6 border-t border-line grid grid-cols-1 md:grid-cols-3 gap-6"
+        >
+          <div class="space-y-1.5">
+            <h2 class="text-sm font-semibold text-ink">
+              Motor híbrido bajo demanda
+            </h2>
+            <p class="text-xs text-ink-muted leading-relaxed">
+              Canvas nativo sRGB para velocidad, y codecs WebAssembly monohilo (<span class="font-mono">AVIF</span>, <span class="font-mono">WebP</span> y <span class="font-mono">Oxipng</span>) cargados únicamente dentro del Web Worker cuando hacen falta.
+            </p>
+          </div>
+          <div class="space-y-1.5">
+            <h2 class="text-sm font-semibold text-ink">
+              Sin bloquear la interfaz
+            </h2>
+            <p class="text-xs text-ink-muted leading-relaxed">
+              Cola con concurrencia configurable, cancelación inmediata, reintento por archivo, ajustes individuales, punto focal manual y exportación en ZIP o carpeta directa.
+            </p>
+          </div>
+          <div id="privacidad" class="space-y-1.5">
+            <h2 class="text-sm font-semibold text-ink">
+              Privacidad y modo sin conexión
+            </h2>
+            <p class="text-xs text-ink-muted leading-relaxed">
+              Cero backend y cero seguimiento. Los metadatos EXIF/GPS se eliminan por defecto (configurable para JPEG) y la aplicación funciona sin conexión tras la primera visita.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Aviso discreto sin conexión -->
+    <div
+      id="offline-banner"
+      role="status"
+      class="hidden fixed bottom-4 left-4 z-30 px-3.5 py-2 text-xs font-medium text-white bg-slate-900 rounded-lg shadow-lg"
+    >
+      Sin conexión — Webgae-Img sigue funcionando desde la caché local.
+    </div>
+
+    <!-- Guía de instalación para iOS Safari -->
+    <dialog
+      id="ios-install-dialog"
+      aria-labelledby="ios-install-title"
+      class="m-auto w-[min(92vw,360px)] rounded-xl bg-surface text-ink border border-line shadow-2xl p-5 backdrop:bg-slate-950/60"
+    >
+      <h2 id="ios-install-title" class="text-sm font-semibold text-ink">
+        Instalar Webgae-Img en iPhone o iPad
+      </h2>
+      <ol class="mt-3 space-y-1.5 text-xs text-ink-muted list-decimal pl-4 leading-relaxed">
+        <li>Pulsa el botón <strong>Compartir</strong> en la barra de Safari.</li>
+        <li>Desplázate hacia abajo y selecciona <strong>Añadir a pantalla de inicio</strong>.</li>
+      </ol>
+      <button
+        id="ios-install-close"
+        type="button"
+        class="mt-4 w-full py-2 text-xs font-semibold text-ink bg-surface-subtle hover:bg-line rounded-lg transition-colors cursor-pointer"
+      >
+        Entendido
+      </button>
+    </dialog>
+
+    <PreviewModal />
+    <JobOverrideModal />
+
+    <script>
+      import { initApp } from '../lib/app';
+      import { initPWA } from '../lib/pwa';
+      initApp();
+      initPWA();
+    </script>
+  </body>
 </html>

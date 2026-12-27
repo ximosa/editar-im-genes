@@ -1,0 +1,22 @@
+[package]
+name = "loteimg-rust-engine"
+version = "0.1.0"
+edition = "2021"
+description = "Motor WebAssembly en Rust opcional para procesamiento de píxeles en LoteImg"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen = "0.2"
+
+# Descomenta cuando quieras añadir decodificación/redimensionado/codificación en Rust:
+# image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+# fast_image_resize = "5"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"

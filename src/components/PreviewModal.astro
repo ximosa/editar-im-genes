@@ -1,0 +1,199 @@
+---
+---
+
+<dialog
+  id="preview-modal"
+  aria-labelledby="preview-modal-title"
+  class="m-auto w-[min(96vw,1080px)] max-h-[94vh] rounded-xl bg-surface text-ink border border-line shadow-2xl p-0 backdrop:bg-slate-950/65 open:flex open:flex-col overflow-hidden"
+>
+  <!-- Cabecera del modal -->
+  <div class="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-line shrink-0">
+    <div class="min-w-0">
+      <h2 id="preview-modal-title" class="text-sm font-semibold text-ink truncate">
+        Vista previa
+      </h2>
+      <p id="preview-modal-subtitle" class="text-xs text-ink-subtle tabular-nums mt-0.5 truncate">
+        Encuadre y comparativa
+      </p>
+    </div>
+
+    <div class="flex items-center gap-3 shrink-0">
+      <!-- Selector de modo comparativo (solo cuando ya está procesada) -->
+      <div
+        id="preview-compare-tabs"
+        class="hidden sm:flex items-center gap-1 p-1 bg-surface-subtle rounded-lg"
+        role="group"
+        aria-label="Modo de visualización"
+      >
+        <button
+          type="button"
+          data-preview-mode="split"
+          aria-pressed="true"
+          class="preview-mode-btn px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer bg-surface text-ink shadow-xs"
+        >
+          Dividida
+        </button>
+        <button
+          type="button"
+          data-preview-mode="original"
+          aria-pressed="false"
+          class="preview-mode-btn px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer text-ink-muted hover:text-ink"
+        >
+          Original
+        </button>
+        <button
+          type="button"
+          data-preview-mode="processed"
+          aria-pressed="false"
+          class="preview-mode-btn px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer text-ink-muted hover:text-ink"
+        >
+          Procesada
+        </button>
+      </div>
+
+      <!-- Botón centrar punto focal (solo en vista previa en vivo con recorte) -->
+      <button
+        id="btn-reset-focal"
+        type="button"
+        class="hidden px-2.5 py-1.5 text-xs font-medium text-ink-muted hover:text-ink bg-surface-subtle hover:bg-line rounded-md transition-colors whitespace-nowrap cursor-pointer"
+      >
+        Centrar encuadre
+      </button>
+
+      <button
+        id="preview-modal-close"
+        type="button"
+        aria-label="Cerrar vista previa"
+        class="w-9 h-9 inline-flex items-center justify-center rounded-lg text-ink-muted hover:text-ink hover:bg-surface-subtle transition-colors cursor-pointer"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Área principal: comparador O vista previa en vivo -->
+  <div class="relative flex-1 min-h-[260px] max-h-[62vh] overflow-hidden bg-surface-subtle flex items-center justify-center p-4">
+    <!-- Vista 1: Comparador antes / después -->
+    <div
+      id="compare-stage"
+      class="relative inline-flex items-center justify-center max-w-full max-h-full select-none touch-none checkerboard rounded-lg overflow-hidden border border-line"
+    >
+      <img
+        id="preview-img-processed"
+        src=""
+        alt="Imagen procesada"
+        referrerpolicy="no-referrer"
+        draggable="false"
+        class="block max-w-full max-h-[55vh] w-auto h-auto object-contain"
+      />
+
+      <div
+        id="compare-original-layer"
+        class="absolute inset-0 overflow-hidden"
+        style="clip-path: inset(0 50% 0 0);"
+      >
+        <img
+          id="preview-img-original"
+          src=""
+          alt="Imagen original"
+          referrerpolicy="no-referrer"
+          draggable="false"
+          class="w-full h-full object-contain"
+        />
+      </div>
+
+      <span
+        id="label-original"
+        class="pointer-events-none absolute top-3 left-3 px-2 py-1 text-[11px] font-medium text-white bg-slate-900/75 rounded"
+      >
+        Original
+      </span>
+      <span
+        id="label-processed"
+        class="pointer-events-none absolute top-3 right-3 px-2 py-1 text-[11px] font-medium text-white bg-slate-900/75 rounded"
+      >
+        Procesada
+      </span>
+
+      <div
+        id="compare-divider"
+        role="slider"
+        tabindex="0"
+        aria-label="Deslizador de comparación antes y después"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="50"
+        class="absolute top-0 bottom-0 w-0.5 bg-white shadow-[0_0_8px_rgba(15,23,42,0.5)] cursor-ew-resize"
+        style="left: 50%;"
+      >
+        <span class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white text-ink shadow-md border border-line flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m9 18-6-6 6-6" />
+            <path d="m15 6 6 6-6 6" />
+          </svg>
+        </span>
+      </div>
+    </div>
+
+    <!-- Vista 2: Previsualización en vivo (recorte + punto focal + marca de agua) -->
+    <div id="live-preview-stage" class="hidden flex-col items-center justify-center gap-3 max-w-full max-h-full">
+      <div
+        id="live-canvas-wrap"
+        class="relative checkerboard rounded-lg overflow-hidden border border-line select-none touch-none"
+      >
+        <canvas
+          id="live-preview-canvas"
+          class="block max-w-full max-h-[50vh] w-auto h-auto"
+        ></canvas>
+      </div>
+      <p id="live-focal-hint" class="text-xs text-ink-muted text-center">
+        Vista previa en tiempo real con recorte y marca de agua aplicados.
+      </p>
+    </div>
+  </div>
+
+  <!-- Bloque desplegable para snippet srcset cuando hay variantes -->
+  <div id="srcset-snippet-panel" class="hidden border-t border-line bg-canvas px-5 py-3 space-y-2">
+    <div class="flex items-center justify-between gap-3">
+      <span class="text-xs font-semibold text-ink">
+        Código HTML responsive (<code class="font-mono">&lt;picture&gt; / srcset</code>)
+      </span>
+      <button
+        id="btn-copy-srcset"
+        type="button"
+        class="px-2.5 py-1 text-xs font-medium text-accent bg-accent-soft hover:bg-blue-100 rounded-md transition-colors cursor-pointer"
+      >
+        Copiar HTML
+      </button>
+    </div>
+    <pre
+      id="srcset-code-block"
+      class="text-[11px] font-mono text-ink bg-surface border border-line rounded-lg p-3 overflow-x-auto max-h-32 leading-relaxed"
+    ></pre>
+  </div>
+
+  <!-- Pie con estadísticas reales y acciones -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3.5 border-t border-line bg-surface shrink-0">
+    <div id="preview-modal-stats" class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-ink-muted tabular-nums">
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <button
+        id="preview-modal-process-one"
+        type="button"
+        class="hidden px-4 py-2 text-xs font-semibold text-white bg-accent hover:bg-accent-hover rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+      >
+        Procesar esta imagen
+      </button>
+      <button
+        id="preview-modal-download"
+        type="button"
+        class="px-4 py-2 text-xs font-semibold text-white bg-accent hover:bg-accent-hover rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+      >
+        Descargar imagen
+      </button>
+    </div>
+  </div>
+</dialog>

@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "Webgae-Img — Editor y compresor de imágenes",
+  "short_name": "Webgae-Img",
+  "description": "Comprime, convierte a WebP/AVIF/JPEG/PNG, redimensiona, recorta y añade marcas de agua por lotes 100 % en el navegador.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "es",
+  "theme_color": "#1D4ED8",
+  "background_color": "#F8F9FB",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
